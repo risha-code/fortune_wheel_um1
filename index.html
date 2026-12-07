@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мешок подарков Санты — тест</title>
+<style>
+:root{--green:#123d32;--green2:#1d5947;--red:#b92f3b;--gold:#f2ca78;--cream:#fff5df;--ink:#18352d;--muted:#6c8178}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(circle at 20% 0%,#28664e 0,#123d32 42%,#09291f 100%);overflow-x:hidden}
+body:before{content:"✦  ·  ❄  ·  ✧  ·  ❄  ·  ✦";position:fixed;inset:10px 0 auto;text-align:center;color:#ffffff30;letter-spacing:18px;font-size:22px;pointer-events:none}
+.wrap{width:min(960px,calc(100% - 28px));margin:0 auto;padding:28px 0 48px;position:relative}
+.topline{display:flex;justify-content:space-between;align-items:center;color:#f5d99d;font:700 11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.pill{border:1px solid #e7c77b88;border-radius:99px;padding:8px 12px;font-size:11px;letter-spacing:1px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(34px,7vw,62px);line-height:.98;margin:16px 0;color:#fff4dc;text-align:center;text-shadow:0 4px 0 #08261e}
+h2{font-size:clamp(25px,5vw,38px);text-align:center;color:#f4d18a;margin-bottom:10px}
+.sub{text-align:center;color:#e8e1ca;font:15px/1.55 Arial,sans-serif;max-width:620px;margin:0 auto 24px}
+.panel{background:linear-gradient(145deg,#fff8e9,#f2e6cb);color:var(--ink);border:3px solid #d9b96d;border-radius:24px;padding:clamp(18px,4vw,34px);box-shadow:0 18px 45px #041b1570;position:relative}
+.panel:after{content:"";position:absolute;inset:7px;border:1px solid #caa85e;border-radius:17px;pointer-events:none}
+.inner{position:relative;z-index:1}
+.eyebrow{text-align:center;color:#a12b36;font:700 11px Arial,sans-serif;letter-spacing:2px;margin-bottom:12px}
+input{width:100%;padding:15px 16px;border:2px solid #d4c59f;border-radius:12px;background:white;color:#17392e;font:16px Arial,sans-serif;outline:none}
+input:focus{border-color:#1d7455;box-shadow:0 0 0 3px #1d745522}
+label{display:block;font:700 13px Arial,sans-serif;margin:20px 0 8px}
+button{border:0;border-radius:13px;padding:15px 22px;background:linear-gradient(#d9434a,#a91f30);color:white;font:800 14px Arial,sans-serif;letter-spacing:1px;cursor:pointer;box-shadow:0 5px 0 #761c27,0 10px 18px #6d1d2433;transition:.15s}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.primary{display:block;width:100%;margin-top:20px}
+.secondary{background:linear-gradient(#286d54,#174a3a);box-shadow:0 5px 0 #0d3026,0 10px 18px #17392e22}
+.note{text-align:center;font:12px/1.5 Arial,sans-serif;color:#718078;margin:14px 0 0}
+.screen{display:none}.screen.active{display:block}
+.statusline{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0}
+.statusline span{border:1px solid #f0dca7aa;background:#ffffff12;border-radius:99px;padding:7px 12px;font:12px Arial,sans-serif;color:#f8e7c4}
+.wheel-area{display:grid;place-items:center;margin:20px auto 18px;position:relative}
+.pointer{position:absolute;z-index:4;top:-5px;width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:32px solid #f8d47f;filter:drop-shadow(0 2px 2px #311)}
+.wheel-shell{width:min(78vw,430px);aspect-ratio:1;border-radius:50%;padding:11px;background:linear-gradient(135deg,#f8dc91,#9e6b25,#f8dc91);box-shadow:0 12px 28px #041b1588}
+#wheel{width:100%;height:100%;border-radius:50%;display:block;transition:transform 5s cubic-bezier(.12,.72,.12,1);box-shadow:inset 0 0 0 5px #fff4d2,0 0 0 2px #784b1b}
+.wheel-center{position:absolute;width:82px;height:82px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff1c4,#c78d36 70%,#7b481d);border:5px solid #fff0c9;box-shadow:0 3px 8px #2228;display:grid;place-items:center;color:#6e301d;font-size:27px}
+.result{margin:18px 0 0;padding:20px;border-radius:16px;background:#fffdf5;border:2px solid #e3c77f;text-align:center;color:#17392e}
+.result h3{font-size:26px;margin:6px 0 10px;color:#a72c36}
+.result p{font:14px/1.55 Arial,sans-serif;margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.flip-card{height:158px;perspective:900px;cursor:pointer}
+.flip-inner{height:100%;width:100%;position:relative;transition:transform .65s;transform-style:preserve-3d}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:15px;border:2px solid #d6b568;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px}
+.front{background:linear-gradient(145deg,#bd3440,#7e1e2b);color:#fff4dd;flex-direction:column;gap:8px;box-shadow:0 5px 0 #5b1821}
+.front b{font:800 13px Arial,sans-serif;letter-spacing:.5px}.front strong{font-size:30px}
+.back{transform:rotateY(180deg);background:#fffdf5;color:#17392e;flex-direction:column;gap:8px}
+.back .task{font:13px/1.35 Arial,sans-serif;font-weight:700}
+.back small{font:700 12px Arial,sans-serif;color:#a32a36}
+.flip-card.used{cursor:default;opacity:.75}
+.flip-card.used .front:after{content:"✓";position:absolute;top:8px;right:12px;font:bold 22px Arial}
+.counter{text-align:center;font:13px Arial,sans-serif;color:#f7e8c9}
+.gift-form{max-width:520px;margin:20px auto 0}
+.gift-form label{color:#25473b}
+.hidden{display:none!important}
+footer{text-align:center;color:#c8d9c9a8;font:11px Arial,sans-serif;margin-top:28px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff5df;color:#16382d;padding:12px 18px;border-radius:12px;box-shadow:0 8px 25px #0005;font:13px Arial,sans-serif;z-index:10;display:none;max-width:90vw}
+@media(max-width:540px){.cards{gap:7px}.flip-card{height:145px}.face{padding:7px}.front b{font-size:10px}.back .task{font-size:11px}.wheel-center{width:66px;height:66px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><span>✦ North Pole · Gift Department ✦</span><span class="pill" id="roundBadge">РОЗЫГРЫШ №1</span></div>
+
+  <section class="screen active" id="registerScreen">
+    <div style="text-align:center;font-size:56px;margin-top:28px">🎅🏻</div>
+    <h1>ХО-ХО-ХО!</h1>
+    <p class="sub">Кто это тут самый азартный и выполнил все задания недели? Помощники Санты уже приготовили для тебя подарки!</p>
+    <div class="panel"><div class="inner">
+      <div class="eyebrow">РЕГИСТРАЦИЯ УЧАСТНИКА</div>
+      <label for="fullname">Имя и фамилия</label>
+      <input id="fullname" placeholder="Например, Анна Иванова" autocomplete="name">
+      <button class="primary" id="registerBtn">ХОЧУ КРУТИТЬ!</button>
+      <p class="note">Результат вращения будет сохранён автоматически.</p>
+    </div></div>
+    <div class="statusline"><span>🎁 8–17 декабря</span><span>🎄 18–21 декабря</span><span>✨ 22–25 декабря</span></div>
+  </section>
+
+  <section class="screen" id="wheelScreen">
+    <h2>МЕШОК ПОДАРКОВ</h2>
+    <p class="sub">Удача уже на подходе. Все подарки видны — осталось узнать, какой достанется тебе!</p>
+    <div class="statusline"><span id="playerLabel">Участник</span><span id="roundLabel">Этап 1</span></div>
+    <div class="wheel-area">
+      <div class="pointer"></div>
+      <div class="wheel-shell"><canvas id="wheel" width="700" height="700"></canvas></div>
+      <div class="wheel-center">🎁</div>
+    </div>
+      <button class="primary" id="spinBtn">ВРАЩАЙТЕ БАРАБАН</button>
+    <div class="result hidden" id="resultBox" aria-live="polite">
+      <div style="font-size:40px" id="resultEmoji">🎁</div>
+      <h3 id="resultTitle"></h3>
+      <p id="resultText"></p>
+      <button class="primary hidden" id="missionGo">ВЫБРАТЬ МИССИЮ</button>
+      <button class="primary hidden" id="giftGo">ПОДАРИТЬ</button>
+      <button class="primary secondary hidden" id="doneBtn">ГОТОВО</button>
+    </div>
+  </section>
+
+  <section class="screen" id="missionScreen">
+    <h2>СЕКРЕТНАЯ МИССИЯ</h2>
+    <p class="sub">Выбирай подарочные коробки. Можно открыть максимум три карточки — каждая скрывает своё задание.</p>
+    <div class="counter" id="missionCounter">Открыто карточек: 0 из 3</div>
+    <div class="cards" id="cards"></div>
+    <p class="note" style="color:#f3e4c7">После открытия карточка остаётся открытой. Выбранные задания попадут в тестовый журнал.</p>
+    <button class="primary secondary" id="backWheel">ВЕРНУТЬСЯ К РЕЗУЛЬТАТУ</button>
+  </section>
+
+  <section class="screen" id="giftScreen">
+    <h2>ПОДАРИ УДАЧУ</h2>
+    <p class="sub">Санта верит, что удачей нужно делиться. Кому отправим 2 балла?</p>
+    <div class="panel gift-form"><div class="inner">
+      <div class="eyebrow">НОВОГОДНИЙ ПОДАРОК</div>
+      <label for="recipient">Имя и фамилия коллеги</label>
+      <input id="recipient" placeholder="Кому дарим удачу?">
+      <button class="primary" id="sendGift">ОТПРАВИТЬ ПОДАРОК</button>
+      <p class="note">Ты получишь +2 балла, коллега — +2 балла.</p>
+    </div></div>
+    <button class="primary secondary" id="backFromGift">НАЗАД</button>
+  </section>
+
+  <section class="screen" id="finalScreen">
+    <div style="text-align:center;font-size:66px;margin:30px 0 8px">🎄</div>
+    <h1 style="font-size:clamp(30px,6vw,50px)">ПОДАРОК ЗАПИСАН!</h1>
+    <p class="sub">Помощники Санты получили твой результат и скоро обновят баланс. На всякий случай сделай скрин — пруфы никогда не помешают 😉</p>
+    <div class="panel"><div class="inner" style="text-align:center">
+      <div class="eyebrow">ТВОЙ РЕЗУЛЬТАТ</div>
+      <h2 id="finalTitle" style="color:#a52d37"></h2>
+      <p id="finalDetails" style="font:14px/1.5 Arial,sans-serif"></p>
+      <button class="primary secondary" id="restartView">ВЕРНУТЬСЯ К НАЧАЛУ</button>
+      <p class="note">Это тестовый макет. Результаты не отправляются организатору.</p>
+    </div></div>
+  </section>
+  <footer>Сделано с новогодней магией ✦</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// Вставь сюда URL опубликованного Google Apps Script Web App.
+const API_URL = "https://script.google.com/macros/s/AKfycbxer2_LlivoNCyx1e79fn4Wk0a6htEFcmbxzh9-_UNI9d0cX3BEAaZzD7oVmTE8il4/exec";
+const prizes=[
+ {name:"УДВОЕНИЕ",short:"Удвой все накопленные баллы",emoji:"✖️2",color:"#b52e3b",text:"Готово! Помощники Санты получили твой результат и скоро обновят баланс. На всякий случай сделай скрин — пруфы никогда не помешают."},
+ {name:"ДЖЕКПОТ",short:"Получи 5 дополнительных баллов",emoji:"+5 ⭐",color:"#d8a64b",text:"Готово! Помощники Санты получили твой результат и скоро обновят баланс. На всякий случай сделай скрин — пруфы никогда не помешают."},
+ {name:"УДАЧА",short:"Получи 3 дополнительных балла",emoji:"+3 ⭐",color:"#28775b",text:"Готово! Помощники Санты получили твой результат и скоро обновят баланс. На всякий случай сделай скрин — пруфы никогда не помешают."},
+ {name:"МАЛЕНЬКИЙ БОНУС",short:"Получи 1 дополнительный балл",emoji:"+1 ⭐",color:"#477e9a",text:"Готово! Помощники Санты получили твой результат и скоро обновят баланс. На всякий случай сделай скрин — пруфы никогда не помешают."},
+ {name:"СЕКРЕТНАЯ МИССИЯ",short:"Выбери доброе задание",emoji:"🎁",color:"#8c5a91",text:"Санта приготовил для тебя особое задание. Выбери свою миссию!"},
+ {name:"ПОДАРИ УДАЧУ",short:"Подари коллеге 2 балла и получи 2 себе",emoji:"💌",color:"#c46d39",text:"Удачей нужно делиться! Выбери коллегу, которому отправишь подарок."}
+];
+const tasks=[
+ {points:1,text:"Расскажи любой новогодний стишок."},
+ {points:1,text:"Опиши свой год тремя эмодзи."},
+ {points:1,text:"Пришли любимую новогоднюю песню."},
+ {points:3,text:"Придумай слоган для отдела продаж в стиле новогодней рекламы."},
+ {points:3,text:"Придумай название новогоднего фильма про свою команду."},
+ {points:3,text:"Если бы ты работал в команде Деда Мороза — кем бы ты хотел быть?"},
+ {points:5,text:"Поблагодари в треде коллегу за что-то конкретное."},
+ {points:5,text:"Напиши в тред три комплимента разным коллегам."},
+ {points:5,text:"Похвали в треде коллегу за его профессиональное качество."}
+];
+const $=id=>document.getElementById(id);
+
+let player="",round=1,selectedPrize=null,spun=false,opened=0,taskOrder=[],taskResults=[],giftRecipient="";
+let rotation=0, apiReady=false, existingMissions=[];
+const prizeIds=["double","jackpot","luck","small","mission","gift"];
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"})}
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3200)}
+function finish(title,details){$("finalTitle").textContent=title;$("finalDetails").textContent=details;show("finalScreen")}
+function api(action,params={}){
+ return new Promise((resolve,reject)=>{
+  if(!API_URL || API_URL.includes("ВСТАВЬ_URL")){reject(new Error("Сначала нужно подключить Google Таблицу: в коде сайта не указан URL Apps Script."));return;}
+  const callback="santa_cb_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+  const query=new URLSearchParams({action,callback,...params,nonce:String(Date.now())});
+  const script=document.createElement("script");
+  const timer=setTimeout(()=>{cleanup();reject(new Error("Сервер не ответил. Проверь подключение к интернету и попробуй ещё раз."));},15000);
+  function cleanup(){clearTimeout(timer);delete window[callback];script.remove();}
+  window[callback]=(data)=>{cleanup();if(data&&data.ok)resolve(data);else reject(new Error(data&&data.message?data.message:"Не удалось выполнить действие."));};
+  script.onerror=()=>{cleanup();reject(new Error("Не удалось связаться с Google Таблицей. Попробуй ещё раз."));};
+  script.src=API_URL+(API_URL.includes("?")?"&":"?")+query.toString();
+  document.body.appendChild(script);
+ });
+}
+function drawWheel(){
+ const c=$("wheel"),ctx=c.getContext("2d"),cx=350,cy=350,r=340,arc=2*Math.PI/prizes.length;
+ ctx.clearRect(0,0,700,700);
+ prizes.forEach((p,i)=>{let start=-Math.PI/2+i*arc;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+arc);ctx.closePath();ctx.fillStyle=p.color;ctx.fill();ctx.strokeStyle="#fff1ce";ctx.lineWidth=5;ctx.stroke();
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(start+arc/2);ctx.textAlign="right";ctx.fillStyle="#fff8e7";ctx.font="bold 27px Arial";ctx.fillText(p.emoji,r-25,10);ctx.font="bold 17px Arial";ctx.fillText(p.name,r-75,42);ctx.restore()});
+}
+function showPrize(index,animate=true){
+ selectedPrize=index;
+ const arc=360/prizes.length,center=index*arc+arc/2;
+ const target=360*6+(360-center);
+ if(animate){rotation+=target;$("wheel").style.transform=`rotate(${rotation}deg)`;$("resultBox").classList.add("hidden");}
+ $("resultEmoji").textContent=prizes[index].emoji;
+ $("resultTitle").textContent=prizes[index].name;
+ $("resultText").textContent=prizes[index].text;
+ $("missionGo").classList.add("hidden");$("giftGo").classList.add("hidden");$("doneBtn").classList.add("hidden");
+ if(index===4)$("missionGo").classList.remove("hidden");
+ else if(index===5)$("giftGo").classList.remove("hidden");
+ else $("doneBtn").classList.remove("hidden");
+ if(animate){setTimeout(()=>$("resultBox").classList.remove("hidden"),5200);}
+ else $("resultBox").classList.remove("hidden");
+}
+async function checkStatus(name){
+ const data=await api("status",{name});
+ round=data.round||0;$("roundBadge").textContent="РОЗЫГРЫШ №"+round;
+ if(data.alreadySpun){
+  spun=true;$("spinBtn").disabled=true;
+  $("playerLabel").textContent="🎅 "+player;
+  $("roundLabel").textContent="Этап "+round;
+  show("wheelScreen");
+  showPrize(data.prizeIndex,false);
+  toast("Ты уже участвовал(а) в этом этапе. Повторное вращение недоступно.");
+ } else {
+  spun=false;$("spinBtn").disabled=false;
+  $("playerLabel").textContent="🎅 "+player;
+  $("roundLabel").textContent="Этап "+round;
+  show("wheelScreen");
+ }
+}
+$("registerBtn").onclick=async()=>{
+ let n=$("fullname").value.trim().replace(/\s+/g," ");
+ if(n.split(" ").length<2){toast("Введи, пожалуйста, имя и фамилию.");return;}
+ player=n;$("registerBtn").disabled=true;
+ try{await checkStatus(player);}
+ catch(e){toast(e.message);}
+ finally{$("registerBtn").disabled=false;}
+};
+$("spinBtn").onclick=async()=>{
+ if(spun)return;
+ spun=true;$("spinBtn").disabled=true;
+ try{
+  const data=await api("spin",{name:player});
+  showPrize(data.prizeIndex,true);
+  setTimeout(()=>{$("resultBox").scrollIntoView({behavior:"smooth",block:"nearest"});},5200);
+ }catch(e){
+  spun=false;$("spinBtn").disabled=false;toast(e.message);
+ }
+};
+$("doneBtn").onclick=()=>finish(prizes[selectedPrize].name,prizes[selectedPrize].short);
+$("missionGo").onclick=()=>{taskOrder=[...tasks.keys()].sort(()=>Math.random()-.5);opened=0;taskResults=[];renderCards();show("missionScreen")};
+function renderCards(){
+ $("missionCounter").textContent=`Открыто карточек: ${opened} из 3`;
+ $("cards").innerHTML=taskOrder.map((taskIndex,slot)=>{let t=tasks[taskIndex];return `<div class="flip-card" data-slot="${slot}" tabindex="0" role="button" aria-label="Открыть карточку"><div class="flip-inner"><div class="face front"><strong>🎁</strong><b>ЗАДАНИЕ НА ${t.points} БАЛЛ${t.points===1?"":"ОВ"}</b><small>Нажми, чтобы открыть</small></div><div class="face back"><div class="task">${t.text}</div><small>НАГРАДА: ${t.points} БАЛЛ${t.points===1?"":"ОВ"}</small></div></div></div>`}).join("");
+ document.querySelectorAll(".flip-card").forEach(card=>{card.onclick=()=>flipCard(card);card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flipCard(card)}}});
+}
+async function flipCard(card){
+ if(card.classList.contains("flipped")||opened>=3)return;
+ const idx=taskOrder[Number(card.dataset.slot)],t=tasks[idx];
+ card.classList.add("flipped","used");opened++;taskResults.push(t);
+ $("missionCounter").textContent=`Открыто карточек: ${opened} из 3`;
+ try{await api("mission",{name:player,points:String(t.points),task:t.text});}
+ catch(e){toast("Карточка открыта, но не удалось записать миссию: "+e.message);}
+ if(opened===3)toast("Все три карточки открыты! Не забудь выполнить миссии в Mattermost.");
+}
+$("backWheel").onclick=()=>show("wheelScreen");
+$("giftGo").onclick=()=>show("giftScreen");
+$("sendGift").onclick=async()=>{
+ giftRecipient=$("recipient").value.trim().replace(/\s+/g," ");
+ if(giftRecipient.split(" ").length<2){toast("Укажи имя и фамилию коллеги.");return;}
+ $("sendGift").disabled=true;
+ try{
+  await api("gift",{name:player,recipient:giftRecipient});
+  finish("ПОДАРОК ОТПРАВЛЕН 💌",`${player} дарит 2 балла коллеге: ${giftRecipient}. Тебе также начисляется 2 балла.`);
+ }catch(e){toast(e.message);}
+ finally{$("sendGift").disabled=false;}
+};
+$("backFromGift").onclick=()=>show("wheelScreen");
+$("restartView").onclick=()=>{ $("fullname").value="";$("recipient").value="";$("resultBox").classList.add("hidden");$("missionGo").classList.add("hidden");$("giftGo").classList.add("hidden");$("doneBtn").classList.add("hidden");$("spinBtn").disabled=false;spun=false;selectedPrize=null;show("registerScreen")};
+drawWheel();
+
+</script>
+</body>
+</html>
